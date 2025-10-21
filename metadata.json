@@ -1,0 +1,7 @@
+{
+  "name": "AndroViewer",
+  "description": "An MVP for a mobile app inspired by UltraViewer, designed for Android-to-Android remote access. This is a UI/UX concept and does not perform real remote connections.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
