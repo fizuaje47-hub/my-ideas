@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { generateRandomId, generateRandomPassword } from '../utils';
-import { PowerIcon, UserCircleIcon, KeyIcon, RefreshIcon, ArrowRightIcon, HistoryIcon, QrCodeIcon, MoreVerticalIcon, HelpCircleIcon } from './icons';
+import { PowerIcon, UserCircleIcon, KeyIcon, RefreshIcon, ArrowRightIcon, HistoryIcon, QrCodeIcon, MoreVerticalIcon, HelpCircleIcon, DownloadIcon } from './icons';
 import ConnectionRequestModal from './ConnectionRequestModal';
 
 interface HomeScreenProps {
-  onConnect: (id: string) => void;
+  onConnect: (id: string, password: string) => void;
   onNavigateToHistory: () => void;
   onNavigateToGuide: () => void;
+  onInstall: () => void;
+  showInstallButton: boolean;
 }
 
 const CredentialCard: React.FC<{
@@ -37,10 +39,11 @@ const CredentialCard: React.FC<{
   </div>
 );
 
-const HomeScreen: React.FC<HomeScreenProps> = ({ onConnect, onNavigateToHistory, onNavigateToGuide }) => {
+const HomeScreen: React.FC<HomeScreenProps> = ({ onConnect, onNavigateToHistory, onNavigateToGuide, onInstall, showInstallButton }) => {
   const [yourId, setYourId] = useState('');
   const [yourPassword, setYourPassword] = useState('');
   const [partnerId, setPartnerId] = useState('');
+  const [partnerPassword, setPartnerPassword] = useState('');
   const [copiedField, setCopiedField] = useState<'id' | 'password' | null>(null);
   const [showUnattendedMenu, setShowUnattendedMenu] = useState(false);
   const [showConnectionRequest, setShowConnectionRequest] = useState(false);
@@ -65,21 +68,15 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onConnect, onNavigateToHistory,
     });
   };
 
-  const handleQrScan = () => {
-    // In a real app, this would open a camera scanner.
-    // For this prototype, we'll just show an alert.
-    alert("Simulating QR Code Scanner. Camera permission would be requested.");
-  };
-
   const handleConnectClick = () => {
-      if (partnerId.trim()) {
+      if (partnerId.trim() && partnerPassword.trim()) {
         setShowConnectionRequest(true);
       }
   }
 
   const handleAcceptConnection = () => {
     setShowConnectionRequest(false);
-    onConnect(partnerId);
+    onConnect(partnerId, partnerPassword);
   };
 
   const handleDeclineConnection = () => {
@@ -101,6 +98,11 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onConnect, onNavigateToHistory,
                 </span>
                 Online
             </p>
+            {showInstallButton && (
+              <button onClick={onInstall} className="text-gray-400 hover:text-white transition-colors p-1" aria-label="Install App" title="Install App">
+                <DownloadIcon />
+              </button>
+            )}
             <button onClick={onNavigateToGuide} className="text-gray-400 hover:text-white transition-colors p-1">
                 <HelpCircleIcon />
             </button>
@@ -146,27 +148,40 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ onConnect, onNavigateToHistory,
 
         <div className="space-y-4">
             <h2 className="text-lg font-semibold text-gray-200 px-1">Control Remote Device</h2>
-            <div className="flex space-x-2">
-                <div className="flex-grow relative">
+            <div className="space-y-3">
+                <div className="relative flex items-center">
+                    <div className="absolute left-3.5 text-blue-400/60 pointer-events-none">
+                        <UserCircleIcon />
+                    </div>
                     <input
                         type="text"
                         value={partnerId}
                         onChange={(e) => setPartnerId(e.target.value)}
                         placeholder="Enter Partner ID"
-                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 rounded-lg p-3 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono transition-shadow duration-300 focus:shadow-lg focus:shadow-blue-500/40"
+                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 rounded-lg p-3 pl-12 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono transition-shadow duration-300 focus:shadow-lg focus:shadow-blue-500/40"
                     />
-                    <button onClick={handleQrScan} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors">
-                        <QrCodeIcon />
-                    </button>
                 </div>
-                 <button 
-                    onClick={handleConnectClick}
-                    disabled={!partnerId.trim()}
-                    className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-5 py-3 rounded-lg font-semibold flex items-center justify-center transform transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
-                >
-                    <ArrowRightIcon/>
-                </button>
+                <div className="relative flex items-center">
+                    <div className="absolute left-3.5 text-blue-400/60 pointer-events-none">
+                        <KeyIcon />
+                    </div>
+                    <input
+                        type="password"
+                        value={partnerPassword}
+                        onChange={(e) => setPartnerPassword(e.target.value)}
+                        placeholder="Enter Password"
+                        className="w-full bg-white/5 border border-white/10 text-white placeholder-gray-500 rounded-lg p-3 pl-12 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono transition-shadow duration-300 focus:shadow-lg focus:shadow-blue-500/40"
+                    />
+                </div>
             </div>
+             <button 
+                onClick={handleConnectClick}
+                disabled={!partnerId.trim() || !partnerPassword.trim()}
+                className="w-full mt-3 bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-5 py-3 rounded-lg font-semibold flex items-center justify-center space-x-2 transform transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            >
+                <span>Connect</span>
+                <ArrowRightIcon/>
+            </button>
         </div>
       </main>
 

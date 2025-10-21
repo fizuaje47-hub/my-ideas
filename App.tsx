@@ -38,6 +38,8 @@ const App: React.FC = () => {
   const [partnerId, setPartnerId] = useState<string>('');
   const [currentView, setCurrentView] = useState<View>('home');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
+
 
   useEffect(() => {
     if (toastMessage) {
@@ -48,7 +50,42 @@ const App: React.FC = () => {
     }
   }, [toastMessage]);
 
-  const handleConnect = useCallback((id: string) => {
+  useEffect(() => {
+    const beforeInstallPromptHandler = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvent(e);
+    };
+
+    const appInstalledHandler = () => {
+      setInstallPromptEvent(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', beforeInstallPromptHandler);
+    window.addEventListener('appinstalled', appInstalledHandler);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', beforeInstallPromptHandler);
+      window.removeEventListener('appinstalled', appInstalledHandler);
+    };
+  }, []);
+
+  const handleInstall = useCallback(() => {
+    if (!installPromptEvent) {
+      return;
+    }
+    installPromptEvent.prompt();
+    installPromptEvent.userChoice.then((choiceResult: { outcome: 'accepted' | 'dismissed' }) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('User accepted the install prompt');
+      } else {
+        console.log('User dismissed the install prompt');
+      }
+      setInstallPromptEvent(null);
+    });
+  }, [installPromptEvent]);
+
+  const handleConnect = useCallback((id: string, password: string) => {
+    // Note: password is not used in this simulation but is included for future implementation
     if (id.trim()) {
       setPartnerId(id);
       setConnectionStatus('connecting');
@@ -93,7 +130,13 @@ const App: React.FC = () => {
             return <UserGuideScreen onBack={navigateToHome} />;
           case 'home':
           default:
-            return <HomeScreen onConnect={handleConnect} onNavigateToHistory={navigateToHistory} onNavigateToGuide={navigateToGuide} />;
+            return <HomeScreen
+              onConnect={handleConnect}
+              onNavigateToHistory={navigateToHistory}
+              onNavigateToGuide={navigateToGuide}
+              onInstall={handleInstall}
+              showInstallButton={!!installPromptEvent}
+            />;
         }
     }
   };

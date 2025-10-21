@@ -22,6 +22,35 @@ interface RemoteScreenProps {
   onDisconnect: () => void;
 }
 
+// Fix: Added props to pass partnerId and display it.
+interface RemoteScreenPlaceholderProps {
+  partnerId: string;
+}
+
+const RemoteScreenPlaceholder: React.FC<RemoteScreenPlaceholderProps> = ({ partnerId }) => (
+    <div className="w-full h-full object-cover bg-[#0A0C1F] flex items-center justify-center">
+         <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="grad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                    <stop offset="0%" style={{stopColor: 'rgba(59, 130, 246, 0.1)', stopOpacity: 1}} />
+                    <stop offset="100%" style={{stopColor: 'rgba(59, 130, 246, 0)', stopOpacity: 1}} />
+                </radialGradient>
+                <pattern id="pattern-grid" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="1" fill="#1E293B" />
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#pattern-grid)" />
+            <rect width="100%" height="100%" fill="url(#grad1)" />
+        </svg>
+        <div className="absolute text-center text-gray-600">
+            <p className="font-mono text-lg">REMOTE DISPLAY</p>
+            {/* Fix: Replaced undefined `name` variable with `partnerId` prop. */}
+            <p className="text-sm">Mirroring screen from {partnerId}</p>
+        </div>
+    </div>
+);
+
+
 const RemoteScreen: React.FC<RemoteScreenProps> = ({ partnerId, onDisconnect }) => {
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [showActions, setShowActions] = useState(false);
@@ -58,11 +87,8 @@ const RemoteScreen: React.FC<RemoteScreenProps> = ({ partnerId, onDisconnect }) 
       </header>
 
       <main className="flex-1 w-full h-full overflow-hidden">
-        <img 
-          src="https://picsum.photos/375/812?random=1" 
-          alt="Remote screen"
-          className="w-full h-full object-cover"
-        />
+        {/* Fix: Passed `partnerId` to the placeholder component. */}
+        <RemoteScreenPlaceholder partnerId={partnerId} />
       </main>
 
       {/* Remote Controls Placeholder */}
