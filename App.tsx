@@ -40,6 +40,16 @@ const App: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
 
+  useEffect(() => {
+    // This effect runs once on mount to check for URL params for deep linking from PWA shortcuts.
+    const urlParams = new URLSearchParams(window.location.search);
+    const viewParam = urlParams.get('view');
+    if (viewParam === 'history' || viewParam === 'guide') {
+      setCurrentView(viewParam as View);
+      // Clean up the URL so it doesn't persist on refresh
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  }, []);
 
   useEffect(() => {
     if (toastMessage) {

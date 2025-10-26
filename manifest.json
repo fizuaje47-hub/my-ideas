@@ -24,5 +24,21 @@
   "start_url": ".",
   "display": "standalone",
   "theme_color": "#10152D",
-  "background_color": "#030712"
+  "background_color": "#030712",
+  "shortcuts": [
+    {
+      "name": "Session History",
+      "short_name": "History",
+      "description": "View recent remote sessions",
+      "url": "?view=history",
+      "icons": [{ "src": "/icon.svg", "type": "image/svg+xml", "sizes": "192x192" }]
+    },
+    {
+      "name": "User Guide",
+      "short_name": "Guide",
+      "description": "How to use AndroViewer",
+      "url": "?view=guide",
+      "icons": [{ "src": "/icon.svg", "type": "image/svg+xml", "sizes": "192x192" }]
+    }
+  ]
 }
